@@ -430,7 +430,7 @@ const lastActive = (u) => {
   return t ? ago(t) : '—'
 }
 pages.users = (main) => {
-  main.innerHTML = `<h1>Users</h1><p class="lead">Search by name or email. Open a user to see their details, suspend them, or change their founding badge.</p>
+  main.innerHTML = `<h1>Users</h1><p class="lead">Search by name or email. Open a user to see their details, suspend them, give them complimentary Pro, or change their founding badge.</p>
     <div class="card"><input id="u-search" placeholder="Search by name or email…" value="${esc(userQuery)}" autocomplete="off"></div>
     <div id="body"></div>`
   const body = $('#body'), input = $('#u-search')
@@ -442,7 +442,7 @@ pages.users = (main) => {
           <td><b>${esc(u.name || '—')}</b><div class="muted">${esc(u.email || '')}</div></td>
           <td>${esc(u.role || '—')}</td>
           <td class="muted">${fmtDay(u.created_at)}</td>
-          <td>${u.is_pro ? '<span class="pill green">Pro</span>' : '<span class="muted">—</span>'}</td>
+          <td>${u.is_pro ? `<span class="pill green">Pro${u.comp_pro_active ? ' · comp' : ''}</span>` : '<span class="muted">—</span>'}</td>
           <td>${u.is_founding_mentor ? '<span class="pill violet">Founding</span>' : '<span class="muted">—</span>'}</td>
           <td>${u.suspended_at ? '<span class="pill red">Suspended</span>' : u.is_active ? '<span class="muted">Active</span>' : '<span class="pill">Inactive</span>'}${u.role === 'mentor' && (u.mentor_no_shows_90d || u.mentor_late_cancels_90d) ? `<div>${noShowFlag(u.mentor_no_shows_90d || 0, u.mentor_late_cancels_90d || 0)}</div>` : ''}</td>
           <td class="muted">${lastActive(u)}</td>
@@ -454,6 +454,12 @@ pages.users = (main) => {
   input.oninput = () => { clearTimeout(timer); timer = setTimeout(() => { userQuery = input.value.trim(); run() }, 300) }
   input.focus()
   run()
+}
+// Pro and where it comes from: App Store, Stripe and/or comp (migration 099).
+const proSources = (u) => {
+  const src = [u.ios_pro_active && 'App Store', u.stripe_pro_active && 'Stripe',
+    u.comp_pro_active && `Comp${u.comp_pro_note ? ' — ' + esc(u.comp_pro_note) : ''}${u.comp_pro_granted_at ? ` <span class="muted">(${fmtDay(u.comp_pro_granted_at)})</span>` : ''}`].filter(Boolean)
+  return u.is_pro ? `<span class="pill green">Pro</span> ${src.join(' · ') || '<span class="muted">set by hand</span>'}` : 'No'
 }
 function userDetail(main, id) {
   main.innerHTML = `<button class="back" id="u-back">← All users</button><div id="body"><div class="state">Loading…</div></div>`
@@ -467,7 +473,7 @@ function userDetail(main, id) {
       <div class="card"><dl class="dl">
         ${row('Role', esc(u.role || '—') + (u.is_onboarded ? '' : ' <span class="pill amber">not onboarded</span>'))}
         ${row('Signed up', fmtDate(u.created_at))}
-        ${row('Pro', u.is_pro ? '<span class="pill green">Pro</span>' : 'No')}
+        ${row('Pro', proSources(u))}
         ${u.role === 'mentor' ? row('Founding badge', u.is_founding_mentor ? '<span class="pill violet">Founding mentor</span>' : 'No') : ''}
         ${row('Status', suspended ? `<span class="pill red">Suspended</span> <span class="muted">${fmtDate(u.suspended_at)}${u.suspended_reason ? ' — ' + esc(u.suspended_reason) : ''}</span>` : u.is_active ? 'Active' : 'Inactive')}
         ${row('Last active in the app', u.last_seen_at ? fmtDate(u.last_seen_at) : '—')}
@@ -485,6 +491,7 @@ function userDetail(main, id) {
       </dl></div>
       <div class="card"><div class="actions" id="u-actions">
         ${suspended ? '<button class="btn btn-light" data-act="unsuspend">Unsuspend account</button>' : '<button class="btn btn-danger" data-act="suspend">Suspend account</button>'}
+        ${u.comp_pro_active ? '<button class="btn btn-light" data-act="comp-revoke">Remove comp Pro</button>' : '<button class="btn" data-act="comp-grant">Grant comp Pro</button>'}
         ${u.role === 'mentor' ? (u.is_founding_mentor ? '<button class="btn btn-light" data-act="revoke">Remove founding badge</button>' : '<button class="btn" data-act="grant">Grant founding badge</button>') : ''}
       </div></div>`
     const name = u.name || 'this account'
@@ -494,6 +501,10 @@ function userDetail(main, id) {
         async (reason) => { await api('user_suspend', { user_id: id, reason }); toast('Account suspended'); render() })
       if (act === 'unsuspend') return confirmInline(b, { text: `Lift the suspension on ${name}?`, button: 'Unsuspend' },
         async () => { await api('user_unsuspend', { user_id: id }); toast('Suspension lifted'); render() })
+      if (act === 'comp-grant') return confirmInline(b, { text: `Give ${name} complimentary Pro? It stays until you remove it, whatever happens to any subscription.`, note: 'Reason (e.g. Founding mentee)', button: 'Grant comp Pro' },
+        async (note) => { await api('comp_pro_set', { user_id: id, value: true, note }); toast('Comp Pro granted'); render() })
+      if (act === 'comp-revoke') return confirmInline(b, { text: `Remove ${name}'s complimentary Pro? ${u.ios_pro_active || u.stripe_pro_active ? 'They keep Pro through their paid subscription.' : 'They have no paid subscription, so they lose Pro.'}`, button: 'Remove', danger: !(u.ios_pro_active || u.stripe_pro_active) },
+        async () => { await api('comp_pro_set', { user_id: id, value: false }); toast('Comp Pro removed'); render() })
       const grant = act === 'grant'
       confirmInline(b, { text: grant ? `Give ${name} the founding-mentor badge?` : `Remove ${name}'s founding-mentor badge?`, button: grant ? 'Grant' : 'Remove' },
         async () => { await api('founding_set', { user_id: id, value: grant }); toast('Saved'); render() })
