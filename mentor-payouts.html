@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Getting paid on Orlyo — Mentor payout guide</title>
+  <meta name="description" content="How to set up payouts as an Orlyo mentor: what you need, step-by-step setup with Stripe, how and when you get paid, and what happens with cancellations." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --green: #5BC87A;
+      --green-ink: #1E9E64;
+      --navy: #1B2833;
+      --sub: #6B776F;
+      --bg: #E9F4EC;
+      --surface: #FFFFFF;
+      --hairline: #DCE7DF;
+      --tint: #F4FAF6;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'DM Sans', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 40px 24px 80px; }
+    .topbar { display: flex; gap: 20px; align-items: center; margin-bottom: 32px; font-size: 15px; }
+    .topbar a { color: var(--green-ink); text-decoration: none; font-weight: 500; }
+    .topbar a:hover { text-decoration: underline; }
+    .eyebrow { color: var(--sub); font-size: 13px; text-transform: uppercase; letter-spacing: 0.6px; font-weight: 700; margin-bottom: 8px; }
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: 40px;
+      line-height: 1.1;
+      letter-spacing: -0.5px;
+      margin-bottom: 10px;
+    }
+    .lead { font-size: 17px; margin-bottom: 8px; }
+    .updated { color: var(--sub); font-size: 14px; margin-bottom: 28px; }
+    h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: 26px;
+      margin: 36px 0 10px;
+    }
+    h3 { font-size: 16px; font-weight: 700; margin: 24px 0 8px; }
+    p { margin-bottom: 12px; font-size: 15.5px; }
+    ul, ol { margin: 0 0 14px 22px; }
+    li { margin-bottom: 8px; font-size: 15.5px; }
+    a { color: var(--green-ink); }
+    strong { font-weight: 700; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 14px 0 18px;
+    }
+    .highlight {
+      background: var(--tint);
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 14px 0;
+    }
+    .checklist { list-style: none; margin-left: 0; }
+    .checklist li { padding-left: 28px; position: relative; }
+    .checklist li::before {
+      content: "";
+      position: absolute; left: 0; top: 4px;
+      width: 16px; height: 16px;
+      border: 2px solid var(--green);
+      border-radius: 4px;
+    }
+    .table-wrap { overflow-x: auto; margin: 12px 0 16px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 14.5px;
+    }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+    th { background: var(--tint); font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+    .example { font-size: 22px; font-weight: 700; color: var(--green-ink); }
+    footer {
+      margin-top: 44px;
+      padding-top: 20px;
+      border-top: 1px solid var(--hairline);
+      color: var(--sub);
+      font-size: 14px;
+    }
+    footer a { color: var(--green-ink); text-decoration: none; }
+    @media (max-width: 480px) {
+      h1 { font-size: 34px; }
+      th, td { padding: 9px 8px; font-size: 13.5px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a href="https://www.orlyo.app/">orlyo</a>
+      <a href="https://www.orlyo.app/">← Back to home</a>
+    </div>
+
+    <div class="eyebrow">For mentors</div>
+    <h1>Getting paid on Orlyo</h1>
+    <p class="lead">Setting up payouts takes about 10 minutes and lets mentees book and pay for sessions with you.</p>
+    <p class="updated">Last updated: November 2026</p>
+
+    <p>Until payouts are set up, mentees see that you're not taking bookings yet. Orlyo uses <strong>Stripe</strong>, one of the world's largest payment providers, to take payments and send your earnings to your bank. You enter your identity and bank details directly on Stripe's secure pages — Orlyo never sees or stores your bank details.</p>
+
+    <h2>Before you start</h2>
+    <p>Have these ready so you can finish in one go:</p>
+    <div class="card">
+      <ul class="checklist">
+        <li>Your <strong>mobile phone</strong>, to receive a verification code</li>
+        <li>Your <strong>legal name, date of birth and home address</strong>, exactly as they appear on your ID</li>
+        <li>Your <strong>UK bank account</strong> sort code and account number, in your own name</li>
+        <li><strong>Photo ID</strong> (passport or driving licence), in case Stripe needs to confirm your identity</li>
+        <li>A link to your <strong>LinkedIn profile or website</strong>, if Stripe asks how you describe your work</li>
+        <li>The latest version of the Orlyo app, from the App Store</li>
+      </ul>
+    </div>
+    <p>You set up as an <strong>individual</strong> (sole trader). You don't need a registered company.</p>
+
+    <h2>Step by step</h2>
+    <ol>
+      <li><strong>Open the app and start setup.</strong> Go to <strong>Grow</strong> and tap <strong>Set up payouts</strong>. You'll also find it under <strong>Profile</strong> ("Get paid for your sessions") and on the <strong>Earnings</strong> screen.</li>
+      <li><strong>Stripe opens inside the app.</strong> Check the page shows Stripe and Orlyo's name. This is where your details go, not into Orlyo.</li>
+      <li><strong>Verify your phone.</strong> Enter your mobile number and the code Stripe texts you.</li>
+      <li><strong>Choose your business type.</strong> Select <strong>Individual</strong>.</li>
+      <li><strong>Enter your personal details.</strong> Your legal name, date of birth and home address, exactly as they appear on your ID.</li>
+      <li><strong>Describe your work.</strong> If asked, choose an industry such as consulting or education, and add your LinkedIn profile or website.</li>
+      <li><strong>Add your bank account.</strong> Enter the sort code and account number where you want your earnings paid.</li>
+      <li><strong>Upload ID if asked.</strong> Stripe sometimes asks for a photo of your passport or driving licence to confirm who you are.</li>
+      <li><strong>Review and submit.</strong> Check everything, then submit.</li>
+      <li><strong>Return to Orlyo.</strong> Tap <strong>Back to Orlyo</strong>. The app shows "Checking your payout setup…", then your result (see below).</li>
+    </ol>
+    <div class="highlight">Set your <strong>hours and days off</strong> too, if you haven't already. Mentees can only book you once you have payouts <strong>and</strong> availability set up.</div>
+
+    <h2>What the status messages mean</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>You see</th><th>What it means</th><th>What to do</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Payouts set up</strong> / <strong>Payouts enabled ✓</strong></td><td>You're ready. Mentees can book and pay for sessions with you.</td><td>Nothing. Make sure your hours are set.</td></tr>
+          <tr><td><strong>Stripe is checking your details</strong></td><td>Stripe is verifying your identity. This often takes minutes, occasionally a day or two.</td><td>Wait. The app updates itself when Stripe finishes.</td></tr>
+          <tr><td><strong>Setup not finished</strong></td><td>Stripe still needs something from you.</td><td>Tap <strong>Set up payouts</strong> again to pick up where you left off.</td></tr>
+          <tr><td><strong>"Not taking bookings yet"</strong> (seen by mentees)</td><td>Your payouts or your hours aren't set up.</td><td>Finish payout setup and set your hours.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>How you get paid</h2>
+    <div class="card">
+      <p>You keep <strong>85%</strong> of every session price; Orlyo's platform fee is 15%.</p>
+      <p style="margin-bottom:0">A 60-minute session at £50 an hour earns you <span class="example">£42.50</span></p>
+    </div>
+    <ol>
+      <li><strong>The mentee pays when they book.</strong> The price is your hourly rate × the session length.</li>
+      <li><strong>You hold the session</strong> by video call in the app.</li>
+      <li><strong>Orlyo confirms it happened</strong>, about 30 minutes after it ends, from the video call record.</li>
+      <li><strong>Your share is sent to your Stripe account</strong> straight away.</li>
+      <li><strong>Stripe pays it into your bank</strong> on its normal payout schedule, usually within a few working days.</li>
+    </ol>
+    <p>You're paid once the session is confirmed, not at booking. You can see earned, pending and under-review amounts on the <strong>Earnings</strong> screen.</p>
+
+    <h3>When a session doesn't go as planned</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>What happens</th><th>The mentee</th><th>You</th></tr></thead>
+        <tbody>
+          <tr><td>Both attend (at least 10 minutes together)</td><td>Pays in full</td><td>Paid</td></tr>
+          <tr><td>The mentee doesn't join</td><td>No refund</td><td>Paid</td></tr>
+          <tr><td>The mentee cancels 48+ hours ahead</td><td>Full refund</td><td>Not paid</td></tr>
+          <tr><td>The mentee cancels within 48 hours</td><td>No refund</td><td>Paid</td></tr>
+          <tr><td><strong>You</strong> cancel, at any time</td><td>Full refund</td><td>Not paid</td></tr>
+          <tr><td><strong>You</strong> don't join, or join more than 15 minutes late</td><td>Full refund</td><td>Not paid</td></tr>
+          <tr><td>Neither of you joins</td><td>Refund less the booking fee</td><td>Not paid</td></tr>
+          <tr><td>A technical problem (e.g. a video outage)</td><td>Reviewed by Orlyo</td><td>Reviewed by Orlyo</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Two or more no-shows or late cancellations (within 48 hours) in 90 days are flagged for review, so keep your hours up to date. The full rules are in our <a href="https://www.orlyo.app/terms.html">Terms of Service</a>, section 8.</p>
+
+    <h2>Tax and your responsibilities</h2>
+    <p>You're self-employed for your mentoring income and responsible for your own tax. Orlyo doesn't deduct tax from your earnings.</p>
+    <ul>
+      <li>Keep a record of your earnings; the <strong>Earnings</strong> screen and your Stripe dashboard both show them.</li>
+      <li>Declare mentoring income to HMRC, usually through Self Assessment.</li>
+      <li>Digital platforms like Orlyo report sellers' details and earnings to HMRC each year (by 31 January for the previous calendar year), so make sure the details you give Stripe are accurate.</li>
+    </ul>
+    <p>This is general information, not tax advice. If you're unsure, speak to an accountant or see HMRC's guidance on <a href="https://www.gov.uk/guidance/selling-goods-or-services-on-a-digital-platform">selling goods or services on a digital platform</a>.</p>
+
+    <h2>Troubleshooting and staying safe</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Problem</th><th>Try this</th></tr></thead>
+        <tbody>
+          <tr><td>"Couldn't open payout setup"</td><td>Wait a minute and try again. Check you're on the latest version of the app.</td></tr>
+          <tr><td>You closed Stripe before finishing</td><td>Tap <strong>Set up payouts</strong> again; Stripe picks up where you left off.</td></tr>
+          <tr><td>Stuck on "Stripe is checking your details"</td><td>Give it up to a day or two. Stripe may email you if it needs a document.</td></tr>
+          <tr><td>Mentees say you're "not taking bookings yet"</td><td>Check payouts show as set up <strong>and</strong> your hours are saved.</td></tr>
+          <tr><td>You need to change your bank account</td><td>Tap <strong>Set up payouts</strong> to open your Stripe account and update it there.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="highlight"><strong>Staying safe:</strong> you only ever enter bank and identity details on Stripe's pages, opened from inside the Orlyo app. Orlyo will never ask for them by email, message or phone. If anyone does, don't reply — tell us at <a href="mailto:hello@orlyo.app">hello@orlyo.app</a>.</div>
+
+    <h2>Need help?</h2>
+    <p>Email <a href="mailto:hello@orlyo.app"><strong>hello@orlyo.app</strong></a> with your name and what you see on screen (a screenshot helps). For questions about payouts arriving in your bank, your Stripe account also has its own support.</p>
+
+    <footer>
+      &copy; 2026 Orlyo Ltd · Registered in England and Wales (No. 17240631) · <a href="https://www.orlyo.app/terms.html">Terms of Service</a> · <a href="https://www.orlyo.app/privacy.html">Privacy Policy</a>
+    </footer>
+  </div>
+</body>
+</html>
