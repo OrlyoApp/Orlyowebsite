@@ -193,9 +193,13 @@ function confirmInline(anchor, { text, note, noteRequired, button = 'Confirm', d
 }
 
 // ── Overview ─────────────────────────────────────────────────────────────────
+// Dashboard scope (migration 104): real accounts since launch by default, or
+// all time including test accounts. Remembered for this browser.
+let overviewAll = false
+try { overviewAll = localStorage.getItem('overviewAll') === '1' } catch { /* private mode */ }
 pages.overview = (main) => {
   const el = frame(main, 'Overview', 'The state of Orlyo right now.')
-  load(el, 'overview', {}, (d) => {
+  load(el, 'overview', { all: overviewAll }, (d) => {
     badge('#n-reports', d.openReports, true); badge('#n-review', d.needsReview, true); badge('#n-waitlist', d.waitlist)
     const t = (label, value, flag) => `<div class="tile ${flag ? 'flag' : ''}"><span>${esc(label)}</span><b>${esc(value)}</b></div>`
     // AI pauses for everyone once today's spend reaches the budget (UTC days).
@@ -206,18 +210,35 @@ pages.overview = (main) => {
       : aiPct >= 80
         ? `<div class="banner"><b>AI budget at ${aiPct}%.</b> ${esc(usd(d.aiSpendTodayUsd))} of ${esc(usd(d.aiDailyBudgetUsd))} spent today; AI features pause at 100% until midnight UTC.</div>`
         : ''
-    el.innerHTML = `${aiBanner}<div class="tiles">
-      ${t('AI spend today', `${usd(d.aiSpendTodayUsd)} of ${usd(d.aiDailyBudgetUsd)}`, aiPct >= 80)}
+    const since = d.statsFrom ? fmtDay(d.statsFrom) : '—'
+    const live = d.scope !== 'all'
+    const scope = `<div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <div class="actions" style="margin:0">
+        <button class="btn btn-small ${live ? '' : 'btn-light'}" data-scope="live">Since launch, real accounts</button>
+        <button class="btn btn-small ${live ? 'btn-light' : ''}" data-scope="all">All time, including test</button>
+      </div>
+      <span class="muted">${live
+        ? `People: real accounts (${esc(d.testAccounts)} test accounts left out). Activity and money: since ${esc(since)}, with no test account involved.`
+        : 'Everything, test and family accounts included.'}</span></div>`
+    el.innerHTML = `${aiBanner}${scope}<div class="tiles">
+      ${t('AI spend today (all users)', `${usd(d.aiSpendTodayUsd)} of ${usd(d.aiDailyBudgetUsd)}`, aiPct >= 80)}
       ${t('Open reports', d.openReports, d.openReports > 0)}
       ${t('Paid sessions to review', d.needsReview, d.needsReview > 0)}
       ${t('Mentor waitlist', d.waitlist)}
       ${t('Active invite codes', d.activeInvites)}
       ${t('Users', d.users)}${t('Mentors', d.mentors)}${t('Mentees', d.mentees)}
+      ${t(live ? `New users since ${since}` : 'New users', d.newUsers)}
       ${t('Active mentorships', d.activeMatches)}
       ${t('Upcoming sessions', d.upcomingSessions)}${t('Completed sessions', d.completedSessions)}
       ${t('Paid volume', gbp(d.grossPence))}${t('Platform fees', gbp(d.feePence))}
+      ${t('Messages sent', d.messages)}${t('AI calls', d.aiCalls)}
       ${t('Mentor mode', d.mentorMode)}
     </div>`
+    el.querySelectorAll('[data-scope]').forEach((b) => b.onclick = () => {
+      overviewAll = b.dataset.scope === 'all'
+      try { localStorage.setItem('overviewAll', overviewAll ? '1' : '0') } catch { /* private mode */ }
+      pages.overview(main)
+    })
   })
 }
 
@@ -444,7 +465,7 @@ pages.users = (main) => {
           <td class="muted">${fmtDay(u.created_at)}</td>
           <td>${u.is_pro ? `<span class="pill green">Pro${u.comp_pro_active ? ' · comp' : ''}</span>` : '<span class="muted">—</span>'}</td>
           <td>${u.is_founding_mentor ? '<span class="pill violet">Founding</span>' : '<span class="muted">—</span>'}</td>
-          <td>${u.suspended_at ? '<span class="pill red">Suspended</span>' : u.is_active ? '<span class="muted">Active</span>' : '<span class="pill">Inactive</span>'}${u.is_hidden ? ' <span class="pill amber">Hidden</span>' : ''}${u.role === 'mentor' && (u.mentor_no_shows_90d || u.mentor_late_cancels_90d) ? `<div>${noShowFlag(u.mentor_no_shows_90d || 0, u.mentor_late_cancels_90d || 0)}</div>` : ''}</td>
+          <td>${u.suspended_at ? '<span class="pill red">Suspended</span>' : u.is_active ? '<span class="muted">Active</span>' : '<span class="pill">Inactive</span>'}${u.is_hidden ? ' <span class="pill amber">Hidden</span>' : ''}${u.is_test ? ' <span class="pill">Test</span>' : ''}${u.role === 'mentor' && (u.mentor_no_shows_90d || u.mentor_late_cancels_90d) ? `<div>${noShowFlag(u.mentor_no_shows_90d || 0, u.mentor_late_cancels_90d || 0)}</div>` : ''}</td>
           <td class="muted">${lastActive(u)}</td>
           <td>${u.last_app_build ? `${esc(u.last_app_version || '')} <span class="muted">(${esc(u.last_app_build)})</span>` : '<span class="muted">—</span>'}</td>
         </tr>`).join('')}
@@ -475,6 +496,7 @@ function userDetail(main, id) {
         ${row('Signed up', fmtDate(u.created_at))}
         ${row('Pro', proSources(u))}
         ${u.role === 'mentor' ? row('Founding badge', u.is_founding_mentor ? '<span class="pill violet">Founding mentor</span>' : 'No') : ''}
+        ${row('Test account', u.is_test ? '<span class="pill">Test</span> <span class="muted">— left out of the dashboard figures</span>' : 'No')}
         ${u.role === 'mentor' ? row('Visible to mentees', u.is_hidden ? '<span class="pill amber">Hidden</span> <span class="muted">— not in Discover, no new bookings or requests, no share page</span>' : 'Yes') : ''}
         ${row('Status', suspended ? `<span class="pill red">Suspended</span> <span class="muted">${fmtDate(u.suspended_at)}${u.suspended_reason ? ' — ' + esc(u.suspended_reason) : ''}</span>` : u.is_active ? 'Active' : 'Inactive')}
         ${row('Last active in the app', u.last_seen_at ? fmtDate(u.last_seen_at) : '—')}
@@ -492,6 +514,7 @@ function userDetail(main, id) {
       </dl></div>
       <div class="card"><div class="actions" id="u-actions">
         ${suspended ? '<button class="btn btn-light" data-act="unsuspend">Unsuspend account</button>' : '<button class="btn btn-danger" data-act="suspend">Suspend account</button>'}
+        ${u.is_test ? '<button class="btn btn-light" data-act="untest">Not a test account</button>' : '<button class="btn btn-light" data-act="test">Mark as test account</button>'}
         ${u.role === 'mentor' ? (u.is_hidden ? '<button class="btn" data-act="unhide">Show to mentees</button>' : '<button class="btn btn-light" data-act="hide">Hide from mentees</button>') : ''}
         ${u.comp_pro_active ? '<button class="btn btn-light" data-act="comp-revoke">Remove comp Pro</button>' : '<button class="btn" data-act="comp-grant">Grant comp Pro</button>'}
         ${u.role === 'mentor' ? (u.is_founding_mentor ? '<button class="btn btn-light" data-act="revoke">Remove founding badge</button>' : '<button class="btn" data-act="grant">Grant founding badge</button>') : ''}
@@ -503,6 +526,10 @@ function userDetail(main, id) {
         async (reason) => { await api('user_suspend', { user_id: id, reason }); toast('Account suspended'); render() })
       if (act === 'unsuspend') return confirmInline(b, { text: `Lift the suspension on ${name}?`, button: 'Unsuspend' },
         async () => { await api('user_unsuspend', { user_id: id }); toast('Suspension lifted'); render() })
+      if (act === 'test') return confirmInline(b, { text: `Mark ${name} as a test account? Their activity is left out of the dashboard figures (it isn't deleted).`, button: 'Mark as test' },
+        async () => { await api('test_set', { user_id: id, value: true }); toast('Marked as test'); render() })
+      if (act === 'untest') return confirmInline(b, { text: `Count ${name} as a real account again?`, button: 'Not a test account' },
+        async () => { await api('test_set', { user_id: id, value: false }); toast('Counted as real'); render() })
       if (act === 'hide') return confirmInline(b, { text: `Hide ${name} from mentees? They leave Discover and their share page, and can't be booked or sent requests. Their existing mentees, chats and past sessions stay as they are.`, button: 'Hide', danger: true },
         async () => { await api('hidden_set', { user_id: id, value: true }); toast('Hidden from mentees'); render() })
       if (act === 'unhide') return confirmInline(b, { text: `Show ${name} to mentees again? They'll appear in Discover (once they have a LinkedIn link) and can be booked.`, button: 'Show' },
