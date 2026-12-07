@@ -67,8 +67,8 @@ export function renderMentor(m, opts = {}) {
 export function renderUnavailable() {
   return `
   <article class="card card-empty">
-    <h1>This profile isn't available</h1>
-    <p class="bio">The mentor may have turned off sharing, or the link may be mistyped.</p>
+    <h1>This mentor isn't taking bookings right now</h1>
+    <p class="bio">Their profile isn't available at the moment. If someone sent you this link, check it's typed correctly.</p>
     <a class="btn btn-secondary" href="/">Go to orlyo.app</a>
   </article>`
 }
