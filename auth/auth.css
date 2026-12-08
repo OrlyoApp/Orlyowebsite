@@ -8,3 +8,5 @@
 .auth-card input { box-sizing: border-box; width: 100%; padding: 14px 16px; border: 1.5px solid #DDE3DF; border-radius: 12px; font: inherit; font-size: 16px; }
 .auth-card .err { color: #C0392B; font-size: 14px; min-height: 20px; }
 .auth-card .hint { color: #5E6B66; font-size: 13px; }
+.auth-card [hidden] { display: none !important; }
+.auth-card .hint a { color: #1E9E64; }

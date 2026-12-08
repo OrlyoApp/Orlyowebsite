@@ -15,7 +15,9 @@
   <article class="card auth-card" id="card">
     <h1>Confirm your email</h1>
     <p class="bio">One tap and you're in.</p>
+    <a class="btn btn-primary" id="open" href="orlyo://" hidden>Open in Orlyo</a>
     <button class="btn btn-primary" id="go">Confirm my email</button>
+    <p class="hint" id="alt" hidden>On a computer, or don't have the app? <a href="#" id="go-web">Confirm in the browser instead</a></p>
     <div class="err" id="err"></div>
   </article>
 </main>
@@ -36,6 +38,26 @@
     card.querySelector('.bio').textContent = text
   }
   if (!tokenHash) done('Link incomplete', 'This link is missing its code. Open the latest email from Orlyo and tap the button again.')
+  // Sign-up links: hand the link to the app, which verifies it itself and so
+  // ends up signed in, carrying straight on into onboarding (app/auth/confirm).
+  // Nothing is used up until the app verifies it. On a computer, or without
+  // the app, "Confirm in the browser instead" verifies it here as before.
+  // Email-change links stay web-only: that user is already signed in.
+  if (tokenHash && (type === 'signup' || type === 'email')) {
+    const open = document.getElementById('open')
+    open.href = `orlyo://auth/confirm?token_hash=${encodeURIComponent(tokenHash)}&type=${type}`
+    open.hidden = false
+    document.getElementById('go').hidden = true
+    document.getElementById('alt').hidden = false
+    document.getElementById('go-web').addEventListener('click', (e) => {
+      e.preventDefault()
+      open.hidden = true
+      document.getElementById('alt').hidden = true
+      const go = document.getElementById('go')
+      go.hidden = false
+      go.click()
+    })
+  }
   document.getElementById('go')?.addEventListener('click', async (e) => {
     const btn = e.currentTarget
     btn.disabled = true
@@ -49,7 +71,7 @@
       if (res.ok) {
         type === 'email_change'
           ? done('Email updated', 'Your new email address is confirmed.')
-          : done('Email confirmed', "You're all set. Open Orlyo and sign in to set up your profile.")
+          : done('Email confirmed', "You're all set. Open Orlyo on your phone and tap “I've confirmed — continue” (or sign in) to set up your profile.")
         return
       }
       done('This link has expired', "It may have been used already. Open Orlyo and sign in — if your email still isn't confirmed, tap “resend it” to get a fresh link.")
