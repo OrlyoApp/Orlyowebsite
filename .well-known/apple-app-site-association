@@ -4,7 +4,9 @@
       {
         "appIDs": ["YD864JGD6P.com.orlyo.app"],
         "components": [
-          { "/": "/m/*", "comment": "Founding-mentor profile links" }
+          { "/": "/m/*", "comment": "Founding-mentor profile links" },
+          { "/": "/auth/confirm", "comment": "Email confirmation links: the app verifies them and stays signed in" },
+          { "/": "/auth/confirm/*", "comment": "Email confirmation links (with trailing slash and ?token_hash=…)" }
         ]
       }
     ]
