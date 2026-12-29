@@ -20,7 +20,12 @@
 <script type="module">
   import { hydrate, slugFromPath } from '/m/page.mjs'
   const slug = slugFromPath()
-  if (slug) hydrate(slug, document.getElementById('mentor'))
+  if (slug) {
+    // A share link: never flash "Page not found" while the profile loads.
+    const el = document.getElementById('mentor')
+    el.innerHTML = '<article class="card card-empty"><p class="bio">Loading profile…</p></article>'
+    hydrate(slug, el)
+  }
 </script>
 </body>
 </html>

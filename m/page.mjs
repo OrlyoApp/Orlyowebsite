@@ -33,6 +33,8 @@ export async function hydrate(slug, container) {
     if (mentor) document.title = `${mentor.name} — mentor on Orlyo`
     wireCopy(container)
   } catch {
-    // Network trouble: keep the static content (if any) as it is.
+    // Network trouble: keep a generated page as it is; the 404 fallback has no
+    // profile to keep, so say it isn't available rather than "not found".
+    if (!container.querySelector('.hero')) container.innerHTML = renderUnavailable()
   }
 }
